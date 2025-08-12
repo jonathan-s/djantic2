@@ -1,9 +1,21 @@
+from __future__ import annotations
+
 import inspect
 import sys
 from enum import Enum
 from functools import reduce
 from itertools import chain
-from typing import Any, Dict, List, Optional, TypeVar, Union, no_type_check
+from typing import (
+    Any,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    TypeVar,
+    Union,
+    no_type_check,
+    overload,
+)
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Manager, Model
@@ -20,7 +32,6 @@ if sys.version_info >= (3, 10):
     from types import UnionType
 else:
     from typing import Union as UnionType
-
 
 from django.db.models import Model as DjangoModel
 
@@ -320,6 +331,16 @@ class ModelSchema(BaseModel, ModelSchemaMixin[_M], metaclass=ModelSchemaMetaclas
     def from_orm(cls, *args, **kwargs):
         """Considered deprecated, use from django instead"""
         return cls.from_django(*args, **kwargs)
+
+    @classmethod
+    @overload
+    def from_django(cls, objs, many: Literal[False] = False, context={}) -> ModelSchema: ...
+
+    @classmethod
+    @overload
+    def from_django(
+        cls, objs, many: Literal[True], context={}
+    ) -> List[ModelSchema]: ...
 
     @classmethod
     def from_django(cls, objs, many=False, context={}):
