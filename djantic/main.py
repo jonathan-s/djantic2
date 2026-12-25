@@ -69,6 +69,7 @@ class ModelSchemaMetaclass(ModelMetaclass):
                 (
                     (
                         hasattr(base, "__pydantic_generic_metadata__")
+                        and base.__pydantic_generic_metadata__.get("origin")
                         and (
                             issubclass(
                                 base.__pydantic_generic_metadata__.get("origin"),
