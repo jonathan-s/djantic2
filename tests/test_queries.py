@@ -1,6 +1,8 @@
 from typing import List
 
 import pytest
+
+from django.contrib.contenttypes.models import ContentType
 from testapp.models import Bookmark, Message, Profile, Tagged, Thread, User
 
 from pydantic import ConfigDict
@@ -32,6 +34,8 @@ def test_get_instance_with_generic_foreign_key():
     bookmark = Bookmark.objects.create(url="https://www.djangoproject.com/")
     Tagged.objects.create(content_object=bookmark, slug="django")
 
+    ct_bookmark = ContentType.objects.get_for_model(Bookmark)
+
     class TaggedSchema(ModelSchema):
         model_config = ConfigDict(model=Tagged)
 
@@ -47,7 +51,7 @@ def test_get_instance_with_generic_foreign_key():
         "tags": [
             {
                 "content_object": 1,
-                "content_type": 20,
+                "content_type": ct_bookmark.id,
                 "id": 1,
                 "object_id": 1,
                 "slug": "django",
